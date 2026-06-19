@@ -1,0 +1,338 @@
+\section{Hasil dan Pembahasan}
+\label{sec:hasil}
+
+Bagian ini menyajikan hasil evaluasi dari skenario pengujian untuk mengevaluasi efektivitas representasi teks murni, pengaruh \emph{feature fusion}, komparasi dengan model multibahasa, stabilitas model melalui \emph{cross-validation}, hingga analisis transparansi melalui \emph{Explainable AI}. %
+
+\subsection{Analisis Performa Model IndoBERT dengan Fitur Teks}
+Analisis ini dilakukan untuk mengetahui konfigurasi model terbaik berdasarkan hasil evaluasi pada lima metrik, yaitu \emph{Accuracy, F1-Score, Precision, Recall}, dan \emph{Specificity}. %
+Setiap model dilatih menggunakan dua data latih (S1 dan S2) dengan dua model IndoBERT utama, yaitu IndoNLU dan IndoLEM. %
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/metriks_text.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Grafik Performa Model IndoBERT dengan Fitur Teks}
+\label{fig:metriks_text}
+\end{figure}
+
+Berdasarkan data hasil uji coba model IndoBERT dengan fitur teks, perbandingan hasil evaluasi model IndoNLU dan IndoLEM pada skenario ini divisualisasikan melalui Gambar \ref{fig:metriks_text}. %
+Terlihat bahwa model IndoNLU yang dilatih menggunakan Data Latih S1 menunjukkan performa yang paling unggul dan stabil pada semua metrik dibandingkan konfigurasi lainnya. %
+Model tersebut berhasil mencatatkan nilai \emph{accuracy} tertinggi sebesar 0,950, yang menandakan tingkat ketepatan prediksi secara keseluruhan. %
+Lebih lanjut, perolehan \emph{F1-score} sebesar 0,883 mengindikasikan adanya keseimbangan yang proporsional antara metrik \emph{Precision} dan \emph{Recall}. %
+Keunggulan model ini juga dipertegas oleh nilai \emph{Recall} yang cukup impresif, yakni mencapai 0,936. %
+Angka yang tinggi pada metrik \emph{recall} ini sangat krusial dalam sistem deteksi, karena membuktikan keandalan dan sensitivitas model dalam menangkap dan mengklasifikasikan kelas positif secara tepat. %
+
+\subsection{Analisis Performa Model IndoBERT dengan Feature Fusion}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/metriks_fusion.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Grafik Performa Model IndoBERT dengan Feature Fusion}
+\label{fig:metriks_fusion}
+\end{figure}
+
+Berdasarkan data hasil uji coba model pada skenario \emph{feature fusion}, perbandingan hasil evaluasi arsitektur IndoNLU dan IndoLEM divisualisasikan melalui Gambar \ref{fig:metriks_fusion}. %
+Performa paling optimal pada skenario ini juga ditunjukkan oleh model IndoNLU yang dilatih menggunakan data latih S1. %
+Model ini sukses mencatatkan nilai \emph{accuracy} tertinggi sebesar 0,943. %
+Lebih lanjut, perolehan \emph{F1-score} sebesar 0,868 menjadi indikator bahwa model ini juga berhasil menjaga keseimbangan yang proporsional antara \emph{precision} dan \emph{recall}. %
+Hal ini menjadikannya sebagai konfigurasi yang paling optimal di antara seluruh model yang diuji pada pendekatan \emph{feature fusion}. %
+
+\subsection{Analisis Perbandingan Performa Text-Only dan Feature Fusion}
+Setelah mengevaluasi performa model berdasarkan skenario fiturnya, dilakukan analisis untuk melihat tren performa secara keseluruhan guna mengukur efektivitas penambahan fitur kontekstual.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/akibat_fusion.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Grafik Perubahan Performa Model Berdasarkan Fitur yang Digunakan}
+\label{fig:akibat_fusion}
+\end{figure}
+
+Untuk mengetahui secara rinci pengaruh integrasi fitur kontekstual, analisis dilakukan dengan mengamati delta (selisih perubahan performa) yang divisualisasikan pada Gambar \ref{fig:akibat_fusion}. %
+Terlihat bahwa integrasi fitur kontekstual tidak serta merta memberikan dorongan performa yang positif secara konsisten. %
+Sebaliknya, integrasi fitur kontekstual memicu fluktuasi yang secara umum memperlihatkan tren regresif. %
+Penurunan performa yang konsisten terjadi pada metrik \emph{Precision} dan \emph{Specificity}, di mana seluruh variasi model mengalami penyusutan nilai. %
+Sebagai contoh, penurunan \emph{Precision} yang cukup signifikan terjadi pada model IndoNLU S2, yakni sebesar 0,080. %
+Meskipun terdapat anomali peningkatan pada IndoLEM S1 (\emph{Recall} naik 0,049, \emph{F1-Score} 0,017), hal tersebut tetap beriringan dengan menurunnya \emph{Precision} (0,015) dan \emph{Specificity} (0,007). %
+
+Temuan ini mengindikasikan bahwa model bahasa \emph{pre-trained} pada dasarnya sudah memiliki kapabilitas yang tangguh dalam mengekstraksi konteks semantik dari data teks secara mandiri. %
+Akibatnya, fitur kontekstual yang bahkan telah diproyeksikan ke dalam ruang vektor berdimensi 256 tidak cukup memberikan informasi yang berarti, melainkan berperan sebagai \emph{noise} yang mendistraksi model dari representasi semantiknya. %
+
+\subsection{Analisis Pengaruh Distribusi Data Latih dan Stabilitas Model}
+Analisis ini bertujuan untuk mengkaji dampak perubahan distribusi kelas pada data latih terhadap performa model. %
+Pengujian membandingkan dua skenario yaitu Data Latih S1 dengan proporsi kelas \emph{fraud} sebesar 20 persen dan Data Latih S2 yang proporsinya ditingkatkan menjadi 40 persen. %
+Peningkatan rasio pada S2 dilakukan dengan mengurangi jumlah data \emph{non-fraud} secara drastis sambil mempertahankan kuantitas data \emph{fraud}. %
+Untuk mengimbangi pengaruh ketidakseimbangan tersebut, metode \emph{class weighting} diterapkan pada fungsi \emph{loss} agar kesalahan prediksi pada kelas minoritas mendapatkan bobot penalti yang proporsional. %
+
+Dampak dari pergeseran distribusi tersebut dievaluasi dengan menghitung delta atau selisih performa (nilai metrik S2 dikurangi S1). %
+Nilai positif menunjukkan peningkatan performa pada S2, sedangkan nilai negatif mengindikasikan terjadinya penurunan. %
+Rincian kuantitatif selisih metrik untuk skenario \emph{text-only} dan \emph{feature fusion} disajikan secara komprehensif pada Tabel \ref{tab:selisih_performa}. %
+
+\begin{table}[htbp]
+\centering
+\captionsetup{
+    format=plain, 
+    name=Tabel,
+    labelsep=none, % Mematikan separator otomatis
+    justification=centering, % Dijamin rata tengah
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{.\newline Selisih Performa Model Berdasarkan Distribusi Data Latih}
+\label{tab:selisih_performa}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\hline\hline
+\multirow{2}{*}{\textbf{Metrik}} & \multicolumn{2}{c}{\textbf{Model Text-Only}} & \multicolumn{2}{c}{\textbf{Model Feature Fusion}} \\ \cline{2-3} \cline{4-5}
+& \textbf{IndoNLU} & \textbf{IndoLEM} & \textbf{IndoNLU} & \textbf{IndoLEM} \\ \hline
+Accuracy & -0,008 & -0,025 & -0,029 & -0,037 \\ 
+Precision & -0,030 & -0,127 & -0,089 & -0,132 \\ 
+Recall & 0,000 & 0,078 & -0,014 & 0,029 \\ 
+F1-Score & -0,017 & -0,035 & -0,059 & -0,064 \\ 
+Specificity & -0,011 & -0,051 & -0,034 & -0,053 \\ \hline\hline
+\end{tabular}%
+}
+\end{table}
+
+Representasi visual pergerakan tren metrik untuk skenario \emph{text-only} disajikan pada Gambar \ref{fig:data_text}. %
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/data_text.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Grafik Perubahan Performa Model Text-Only Berdasarkan Data Latih}
+\label{fig:data_text}
+\end{figure}
+
+Berdasarkan grafik di atas, pergeseran distribusi ke S2 secara umum memicu tren penurunan performa pada model \emph{text-only}. %
+Penurunan paling tajam dialami oleh IndoLEM, khususnya pada tingkat \emph{precision} yang anjlok 0,127. %
+Sebaliknya, IndoNLU mendemonstrasikan ketahanan (\emph{robustness}) yang solid dengan hanya mengalami penyusutan minor pada \emph{accuracy} dan \emph{precision}, sementara \emph{recall} tetap stabil. %
+
+Analisis dilanjutkan pada skenario \emph{feature fusion} yang divisualisasikan pada Gambar \ref{fig:data_fusion}. %
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/data_fusion.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Grafik Perubahan Performa Model Feature Fusion Berdasarkan Data Latih}
+\label{fig:data_fusion}
+\end{figure}
+
+Pola penurunan performa terulang kembali pada skenario ini. %
+IndoLEM mencatatkan fluktuasi ekstrem dengan penurunan \emph{precision} mencapai 0,132. %
+Meskipun IndoNLU juga mengalami penurunan yang sedikit lebih besar dibanding skenario teks murni, stabilitasnya masih jauh lebih terkendali daripada degradasi tajam pada IndoLEM. %
+
+Secara keseluruhan, Data Latih S1 terbukti lebih optimal. %
+Pengurangan drastis sampel \emph{non-fraud} di S2 membuat model kehilangan konteks pembelajaran yang luas, sehingga menjadi terlalu agresif dalam memprediksi kelas \emph{fraud} dan memicu lonjakan positif palsu yang mengorbankan tingkat \emph{precision}. %
+Satu-satunya peningkatan performa hanya terjadi pada metrik \emph{recall} khusus model IndoLEM, yang secara langsung mengindikasikan bahwa distribusi S2 membuat model tersebut menjadi jauh lebih sensitif. %
+Dalam menghadapi fluktuasi data ini, arsitektur IndoNLU konsisten menunjukkan tingkat ketahanan yang jauh lebih unggul dibandingkan IndoLEM. %
+
+\subsection{Analisis Performa Model IndoBERT dan mBERT}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/text_mbert.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Performa IndoNLU dan mBERT pada Skenario Text-Only}
+\label{fig:text_mbert}
+\end{figure}
+
+Berdasarkan komparasi skenario \emph{text-only} (Gambar \ref{fig:text_mbert}), arsitektur IndoNLU mendemonstrasikan performa yang secara umum lebih unggul dibandingkan mBERT. %
+Keunggulan paling substansial terlihat pada metrik \emph{recall}, di mana IndoNLU mampu menyentuh angka 0,936, meninggalkan mBERT yang tertahan di angka 0,844. %
+Tingginya sensitivitas ini berdampak langsung pada keseimbangan evaluasi model, terbukti dari capaian \emph{F1-Score} IndoNLU sebesar 0,883 dan \emph{accuracy} sebesar 0,950, melampaui mBERT (0,847 dan 0,939). %
+Sebaliknya, mBERT menunjukkan sedikit keunggulan pada metrik \emph{precision} (0,850) dan \emph{specificity} (0,963). %
+Karakteristik ini mengindikasikan bahwa mBERT cenderung lebih konservatif dan berhati-hati agar tidak salah memprediksi lowongan valid sebagai \emph{fraud}, namun dengan konsekuensi berupa hilangnya kemampuan untuk mendeteksi banyak lowongan \emph{fraud}. %
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/fusion_mbert.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Performa IndoNLU dan mBERT pada Skenario Feature Fusion}
+\label{fig:fusion_mbert}
+\end{figure}
+
+Pola performa pada skenario \emph{feature fusion} (Gambar \ref{fig:fusion_mbert}) terlihat sejalan. %
+Arsitektur IndoNLU kembali mendemonstrasikan performa yang lebih unggul, mempertahankan \emph{recall} di angka 0,929, sementara mBERT anjlok ke angka 0,809. %
+Karakteristik mBERT yang konservatif semakin terlihat jelas dengan capaian \emph{precision} 0,884 (unggul selisih 0,070 dari IndoNLU) dan \emph{specificity} 0,974. %
+Berdasarkan hasil evaluasi, model bahasa yang dipra-latih spesifik pada korpus bahasa Indonesia (IndoBERT) terbukti mampu mengungguli model multibahasa (mBERT) secara signifikan dalam tugas klasifikasi teks berkat pemahaman linguistik lokal yang mendalam. %
+
+\subsection{Analisis Hasil Uji Coba Stratified K-Fold Cross Validation}
+Untuk memvalidasi temuan bahwa \emph{feature fusion} tidak lebih baik dari \emph{text-only}, dilakukan analisis lanjutan menggunakan metode \emph{Stratified K-Fold Cross Validation}. %
+Uji signifikansi komparatif dilakukan menggunakan metode \emph{paired t-test} dengan ambang batas signifikansi ($\alpha$) sebesar 0,05. %
+Hasil pengujian statistik disajikan pada Tabel \ref{tab:ttest_indonlu} dan Tabel \ref{tab:ttest_indolem}. %
+
+\begin{table}[htbp]
+\centering
+\captionsetup{
+    format=plain, 
+    name=Tabel,
+    labelsep=none, % Mematikan separator otomatis
+    justification=centering, % Dijamin rata tengah
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{.\newline Hasil Uji Statistik pada Model IndoNLU dengan Stratified K-Fold}
+\label{tab:ttest_indonlu}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\hline\hline
+\textbf{Metrik} & \textbf{Mean (Text)} & \textbf{Mean (Fusion)} & \textbf{Selisih} & \textbf{p-value} & \textbf{Signifikansi} ($\alpha=0,05$) \\ \hline
+Accuracy & 0,942 & 0,947 & 0,005 & 0,240 & Tidak Signifikan \\ 
+Precision & 0,842 & 0,875 & 0,034 & 0,184 & Tidak Signifikan \\ 
+Recall & 0,881 & 0,857 & -0,025 & 0,177 & Tidak Signifikan \\ 
+F1-Score & 0,859 & 0,865 & 0,006 & 0,369 & Tidak Signifikan \\ 
+Specificity & 0,957 & 0,970 & 0,013 & 0,165 & Tidak Signifikan \\ \hline\hline
+\end{tabular}%
+}
+\end{table}
+
+Berdasarkan Tabel \ref{tab:ttest_indonlu}, performa antara skenario \emph{text-only} dan \emph{feature fusion} pada model IndoNLU secara umum tidak menunjukkan perbedaan yang bermakna. %
+Seluruh metrik evaluasi menghasilkan nilai \emph{p-value} yang lebih besar dari ambang batas signifikansi. %
+Meskipun skenario \emph{fusion} berhasil meningkatkan rata-rata \emph{precision} 0,034, nilai \emph{p-value} yang diperoleh adalah 0,184. %
+Demikian pula pada \emph{accuracy} (selisih 0,005, $p=0,240$) dan \emph{F1-Score} (selisih 0,006, $p=0,369$). %
+
+\begin{table}[htbp]
+\centering
+\captionsetup{
+    format=plain, 
+    name=Tabel,
+    labelsep=none, % Mematikan separator otomatis
+    justification=centering, % Dijamin rata tengah
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{.\newline Hasil Uji Statistik pada Model IndoLEM dengan Stratified K-Fold}
+\label{tab:ttest_indolem}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccccc}
+\hline\hline
+\textbf{Metrik} & \textbf{Mean (Text)} & \textbf{Mean (Fusion)} & \textbf{Selisih} & \textbf{p-value} & \textbf{Signifikansi} ($\alpha=0,05$) \\ \hline
+Accuracy & 0,931 & 0,935 & 0,004 & 0,564 & Tidak Signifikan \\ 
+Precision & 0,848 & 0,837 & -0,011 & 0,788 & Tidak Signifikan \\ 
+Recall & 0,805 & 0,848 & 0,042 & 0,397 & Tidak Signifikan \\ 
+F1-Score & 0,823 & 0,840 & 0,017 & 0,388 & Tidak Signifikan \\ 
+Specificity & 0,962 & 0,957 & -0,005 & 0,705 & Tidak Signifikan \\ \hline\hline
+\end{tabular}%
+}
+\end{table}
+
+Merujuk pada Tabel \ref{tab:ttest_indolem}, penerapan metode \emph{feature fusion} pada model IndoLEM juga tidak memberikan peningkatan performa yang signifikan. %
+Meskipun terjadi peningkatan \emph{recall} sebesar 0,042, \emph{p-value} yang dihasilkan sebesar 0,397 berada jauh di atas ambang batas $\alpha=0,05$. %
+Secara keseluruhan, hasil pengujian statistik membuktikan secara empiris bahwa integrasi fitur kontekstual tidak memberikan peningkatan performa yang signifikan. %
+Fluktuasi minor tersebut mengonfirmasi bahwa penambahan fitur tidak mampu melampaui kapabilitas representasi semantik internal model bahasa, memvalidasi temuan bahwa skenario \emph{text-only} sudah cukup optimal. %
+
+\subsection{Implementasi Explainable Artificial Intelligence}
+Secara keseluruhan, hasil uji coba menunjukkan bahwa modul \emph{Explainable Artificial Intelligence} (XAI) telah berhasil diimplementasikan untuk memberikan interpretabilitas pada arsitektur model bahasa yang umumnya bersifat kotak hitam (\emph{black-box}) melalui dua pendekatan yang saling melengkapi. %
+Kombinasi kedua metode ini menghasilkan visualisasi yang memetakan alasan di balik setiap keputusan prediksi secara transparan dan terukur. %
+
+Pada tingkat makro, metode SHAP berhasil diimplementasikan menggunakan pendekatan \emph{Kernel Explainer} untuk mengestimasi kontribusi setiap bagian teks lowongan kerja. %
+Proses estimasi didasarkan pada sekumpulan data latar belakang (\emph{background data}) yang diekstraksi dari sampel acak lowongan kerja valid (\emph{non-fraud}) pada data latih. %
+Data valid tersebut berfungsi secara komputasional sebagai fondasi untuk menentukan nilai dasar ekspektasi model (\emph{base value}). %
+Dengan mengevaluasi teks masukan terhadap data latar belakang tersebut melalui sejumlah iterasi komputasi (\emph{nsamples}), algoritma menghasilkan nilai Shapley yang menunjukkan besaran dan arah kontribusi komponen teks dalam menggeser probabilitas prediksi, sebagaimana divisualisasikan pada Gambar \ref{fig:shap_pembahasan}. %
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/shap.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Visualisasi Kontribusi Komponen Teks dengan SHAP}
+\label{fig:shap_pembahasan}
+\end{figure}
+
+Untuk analisis tingkat mikro, sorotan kata menggunakan \emph{Integrated Gradients} dilakukan dengan mengekstraksi dan memanipulasi representasi ruang vektor (\emph{word embeddings}) langsung dari dalam model. %
+Proses kalkulasi diawali dengan menetapkan kondisi dasar (\emph{baseline}), yakni representasi vektor dari teks kosong. %
+Algoritma kemudian melakukan interpolasi linier secara bertahap menuju \emph{embedding} teks aktual, lalu menghitung turunan gradien probabilitas kelas \emph{fraud} sehingga bobot atribusi token dapat diakumulasikan. %
+Sistem menerapkan teknik normalisasi yang dikombinasikan dengan ambang batas adaptif (\emph{adaptive threshold}) untuk menyaring token yang tidak relevan. Melalui pendekatan ini, sistem hanya menyoroti token esensial yang memicu prediksi kelas \emph{fraud}, sebagaimana diilustrasikan pada Gambar \ref{fig:ig_pembahasan}. %
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/ig.png}
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Visualisasi Sorotan Kata dengan Integrated Gradients}
+\label{fig:ig_pembahasan}
+\end{figure}

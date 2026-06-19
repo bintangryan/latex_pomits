@@ -1,0 +1,25 @@
+\section{Kesimpulan dan Saran}
+\label{sec:kesimpulan}
+
+Berdasarkan serangkaian pengujian, evaluasi, dan analisis yang telah dilakukan pada penelitian ini, dapat disimpulkan bahwa model IndoBERT varian IndoNLU yang dilatih menggunakan data latih S1 (proporsi \emph{fraud} 20\%) pada skenario \emph{text-only} merupakan model dengan performa paling optimal secara keseluruhan. %
+Model ini berhasil mencapai \emph{F1-Score} sebesar 0,883, akurasi 0,950, dan \emph{recall} 0,936. %
+Keunggulan ini membuktikan bahwa representasi semantik tekstual murni sudah sangat memadai bagi model bahasa untuk mengenali anomali, pola manipulasi, serta konteks linguistik yang khas pada lowongan pekerjaan palsu. %
+Sebaliknya, metode \emph{feature fusion} yang menggabungkan representasi teks dengan fitur kontekstual tidak terbukti memberikan peningkatan performa yang signifikan. %
+Pengujian statistik menggunakan \emph{paired t-test} terhadap hasil \emph{stratified k-fold cross validation} secara konsisten menghasilkan nilai \emph{p-value} $>$ 0,05 pada seluruh metrik evaluasi. %
+Kondisi ini terjadi karena representasi teks dari model IndoBERT sudah sangat dominan dalam menangkap sinyal prediktif \emph{fraud}, sehingga penambahan fitur kontekstual cenderung sekadar berperan sebagai \emph{noise} yang mendistraksi model. %
+
+Eksperimen terhadap distribusi data menunjukkan bahwa pengurangan drastis jumlah sampel kelas mayoritas (\emph{non-fraud}) pada Data Latih S2 justru berdampak negatif pada performa model. %
+Hilangnya variasi informasi esensial dari kelas valid menyebabkan model kehilangan batasan keputusan (\emph{decision boundary}) yang luas, sehingga memicu penurunan drastis pada metrik \emph{precision} dan \emph{specificity}. %
+Dalam merespons perubahan distribusi ini, arsitektur IndoNLU terbukti memiliki stabilitas dan ketahanan (\emph{robustness}) yang jauh lebih unggul dibandingkan IndoLEM. %
+Selain itu, pengujian komparatif membuktikan bahwa varian IndoNLU secara signifikan mengungguli model multibahasa (mBERT) dalam tugas klasifikasi teks. %
+mBERT terbukti bekerja terlalu konservatif; pendekatannya cenderung menghindari kesalahan deteksi pada kelas valid dengan sangat ketat, namun konsekuensinya gagal menangkap banyak lowongan \emph{fraud} yang sebenarnya, sehingga mempertegas keunggulan pemahaman linguistik lokal yang dimiliki oleh IndoBERT. %
+
+Transparansi model juga berhasil diimplementasikan secara komprehensif melalui kombinasi metode SHAP pada tingkat makro untuk mengevaluasi komponen teks dan \emph{Integrated Gradients} pada tingkat mikro untuk atribusi sorotan kata. %
+Kedua pendekatan ini terbukti efektif memberikan interpretabilitas pada model yang pada dasarnya bersifat \emph{black-box}. %
+Keberhasilan ini divalidasi oleh hasil uji coba pengguna, di mana aspek efektivitas transparansi AI memperoleh skor rata-rata yang sangat baik, yakni sebesar 4,50. %
+
+Berdasarkan temuan dan batasan implementasi tersebut, terdapat beberapa saran yang dapat dipertimbangkan untuk pengembangan selanjutnya. %
+Penelitian mendatang disarankan untuk mengeksplorasi teknik \emph{feature fusion} yang lebih mutakhir dan kompleks, seperti \emph{attention-based fusion} atau \emph{gated multimodal fusion}. %
+Pendekatan tersebut berpotensi memecahkan masalah ketimpangan dimensi yang ekstrem antara representasi vektor teks dan kontekstual, sehingga kontribusi fitur tambahan dapat dipelajari secara lebih proporsional oleh model tanpa merusaknya menjadi \emph{noise}. %
+Selain itu, meskipun sistem telah mencapai performa klasifikasi yang tinggi, dataset yang digunakan untuk pelatihan saat ini masih bergantung pada teks terjemahan. %
+Oleh karena itu, penelitian lanjutan sangat diharapkan dapat mengatasi batasan tersebut dengan mengeksplorasi pemanfaatan korpus atau dataset lowongan pekerjaan yang sejak awal berbahasa Indonesia murni tanpa melalui proses penerjemahan otomatis. %

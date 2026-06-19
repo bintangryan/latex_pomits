@@ -1,0 +1,18 @@
+\section{Pendahuluan}
+\label{sec-pendahuluan}
+
+\lettrine[lines=2]{P}{esatnya} perkembangan teknologi informasi telah menggeser berbagai pola aktivitas masyarakat ke ranah digital, tidak terkecuali dalam prosedur rekrutmen tenaga kerja. Proses rekrutmen yang sebelumnya dilakukan secara konvensional kini telah bertransformasi sepenuhnya menjadi aktivitas daring yang difasilitasi oleh berbagai platform digital. %
+Namun, pergeseran ini turut memicu ancaman siber baru berupa kasus penipuan lowongan kerja daring atau \emph{Online Recruitment Fraud} (ORF). %
+Berdasarkan laporan Seek yang merupakan induk perusahaan JobStreet dan JobsDB, Indonesia tercatat sebagai pusat penipuan lowongan kerja terbesar di kawasan Asia, dengan kontribusi sekitar 62\% dari total kasus penipuan lowongan kerja di Asia dan 38\% dari seluruh upaya penipuan di kawasan Asia Pasifik. %
+
+Lebih lanjut, laporan tersebut mengungkap bahwa penipuan lowongan kerja paling banyak terjadi pada sektor yang relatif tidak memerlukan kualifikasi khusus, seperti administrasi dan dukungan kantor, di mana sekitar 39,36\% iklan yang terdeteksi pada sektor ini mengandung unsur penipuan. Sektor lain yang juga rentan meliputi manufaktur, transportasi, dan logistik sebesar 21,06\%. Pola ini menunjukkan bahwa pelaku penipuan secara aktif mengeksploitasi kondisi pencari kerja dengan menyusun iklan yang tampak sederhana, profesional, dan meyakinkan %
+
+Pendekatan deteksi konvensional yang mengandalkan aturan statis (\emph{rule-based}) terbukti tidak lagi memadai untuk menangkap kompleksitas semantik dan variasi bahasa manipulatif pada iklan penipuan modern. %
+Oleh karena itu, penerapan arsitektur \emph{deep learning} berbasis \emph{Transformer}, khususnya model bahasa IndoBERT, dinilai sangat relevan berkat kapabilitasnya dalam mengekstraksi representasi semantik teks bahasa Indonesia secara presisi \cite{wilie2020}. %
+Meskipun demikian, pemrosesan yang hanya terisolasi pada fitur teks berisiko mengabaikan pola anomali yang tersembunyi pada atribut administratif lowongan tersebut. %
+Untuk mengatasi celah ini, penelitian ini mengevaluasi efektivitas pendekatan \emph{feature fusion} yang mengintegrasikan ekstraksi semantik IndoBERT dengan fitur kontekstual seperti kelengkapan informasi, kepadatan teks, dan indikator visual perusahaan guna merumuskan model deteksi yang lebih tangguh \cite{habibi2017}. %
+
+Di sisi lain, keterbatasan model \emph{deep learning} yang bersifat \emph{black-box} sering kali menjadi kendala dalam membangun kepercayaan pengguna terhadap akuntabilitas sistem deteksi. %
+Untuk mengurai kendala tersebut, penelitian ini mengimplementasikan teknik \emph{Explainable Artificial Intelligence} (XAI) \cite{lundberg2017}. %
+Arsitektur transparansi dibangun melalui dua lapisan, yaitu evaluasi kontribusi komponen teks secara makro menggunakan metode \emph{Kernel SHAP}, serta penyorotan atribusi leksikal (token) secara mikro menggunakan \emph{Integrated Gradients}. %
+Secara keseluruhan, penelitian ini bertujuan untuk menguji efektivitas \emph{feature fusion} pada model IndoBERT, sekaligus menghadirkan sistem deteksi ORF yang tidak hanya akurat, tetapi juga mampu memberikan penalaran logis dan transparan bagi ekosistem rekrutmen digital. %

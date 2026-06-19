@@ -1,0 +1,141 @@
+\section{Metodologi}
+\label{sec:metodologi}
+
+Penelitian ini dilakukan melalui tahapan sistematis untuk membangun sistem deteksi \emph{Online Recruitment Fraud} (ORF) yang transparan dan akurat. %
+Rangkaian pemrosesan data, ekstraksi representasi semantik, penggabungan fitur kontekstual, hingga implementasi sistem secara keseluruhan ditunjukkan pada Gambar \ref{fig:metode}. %
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{program/metode.png}
+% Sesuai aturan Jurnal ITS: Judul gambar di bawah, perataan justify, separator titik
+\captionsetup{
+    format=plain,
+    name=Gambar,
+    labelsep=period,
+    justification=justified, 
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{Diagram Alur Metode Penelitian}
+\label{fig:metode}
+\end{figure}
+
+\subsection{Persiapan dan Pra-pemrosesan Data}
+Dataset utama yang dieksplorasi pada penelitian ini adalah \emph{Employment Scam Aegean Dataset} (EMSCAD). %
+Tahapan pra-pemrosesan diawali dengan pembersihan \emph{noise} (derau) struktural pada teks, yang meliputi penghapusan tag HTML, URL, alamat email, karakter khusus, serta normalisasi spasi dan konversi teks menjadi huruf kecil (\emph{lowercase}). %
+Langkah pembersihan ini kemudian diikuti dengan penghapusan data duplikat yang memiliki konten teks identik guna menghindari bias pelatihan akibat redundansi observasi. %
+
+Setelah dataset bersih dari \emph{noise} dan duplikasi, evaluasi lanjutan melalui \emph{Exploratory Data Analysis} (EDA) mengungkap adanya ketidakseimbangan kelas (\emph{class imbalance}) yang ekstrem, di mana kelas lowongan asli (\emph{non-fraud}) mendominasi hingga 95,16\%. %
+Untuk mencegah model belajar bias terhadap probabilitas kelas mayoritas tersebut, diterapkan teknik \emph{random undersampling} pada kelas \emph{non-fraud}. %
+Jumlah sampel mayoritas dibatasi maksimal lima kali lipat dari jumlah kelas \emph{fraud}, sehingga menghasilkan distribusi rasio 1:5 yang lebih berimbang untuk tahap pelatihan. %
+
+Sebagai penyesuaian akhir sebelum memasuki tahap pemodelan, translasi bahasa perlu dilakukan karena arsitektur IndoBERT dikembangkan secara spesifik menggunakan korpus bahasa Indonesia. %
+Mengingat fitur teks pada dataset aslinya berbahasa Inggris, teks tersebut diterjemahkan secara otomatis menggunakan layanan \emph{Google Translate} melalui pustaka \emph{deep-translator}. %
+Proses penerjemahan ini dieksekusi secara terpisah pada setiap fitur teks untuk memastikan integritas informasi struktural dan semantik dari masing-masing komponen lowongan kerja tetap terjaga. %
+
+\subsection{Rekayasa Fitur Kontekstual}
+Sesuai dengan metode \emph{feature fusion} yang diusulkan, ekstraksi pola manipulasi difokuskan tidak hanya pada teks, tetapi juga pada atribut kontekstual administratif (metadata). %
+Proses \emph{feature engineering} mengekstraksi atribut kelengkapan informasi, kepadatan teks, dan indikator visual. %
+Atribut kategorikal seperti tingkat pendidikan dan pengalaman kerja ditransformasikan menggunakan \emph{Label Encoding}. %
+Total terdapat 11 fitur kontekstual yang dimanfaatkan, sebagaimana dirinci pada Tabel \ref{tab:fitur_kontekstual}. %
+Sebelum diintegrasikan dengan representasi teks, fitur-fitur kontekstual ini dinormalisasi ke dalam rentang 0--1 menggunakan metode \emph{Min-Max Scaling} agar setiap atribut memiliki bobot skala yang proporsional. %
+
+\begin{table}[htbp]
+\centering
+% Trik aman: Matikan separator bawaan, paksa center, lalu manual titik+newline di dalam \caption
+\captionsetup{
+    format=plain, 
+    name=Tabel,
+    labelsep=none, % Mematikan separator otomatis
+    justification=centering, % Dijamin rata tengah
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{.\newline Daftar Fitur Kontekstual yang Digunakan. (Pernyataan yang menjelaskan seluruh bagian tabel diletakkan di sini berurutan dengan judul tabel, tidak pada catatan kaki)}
+\label{tab:fitur_kontekstual}
+\begin{tabular}{clp{4.5cm}}
+\hline\hline
+\textbf{No} & \textbf{Fitur Kontekstual} & \textbf{Deskripsi} \\
+\hline
+1 & \textit{company\_profile\_id\_len} & Panjang karakter teks profil perusahaan \\ 
+2 & \textit{description\_id\_len} & Panjang karakter teks deskripsi pekerjaan \\ 
+3 & \textit{requirements\_id\_len} & Panjang karakter teks persyaratan pekerjaan \\ 
+4 & \textit{benefits\_id\_len} & Panjang karakter teks manfaat (\emph{benefits}) pekerjaan \\ 
+5 & \textit{text\_indo\_len} & Total panjang karakter seluruh fitur teks \\ 
+6 & \textit{has\_company\_profile\_id} & Keberadaan profil perusahaan (0 artinya tidak ada, 1 artinya ada) \\ 
+7 & \textit{has\_fulltext} & Kelengkapan seluruh fitur teks (0 artinya tidak lengkap, 1 artinya lengkap) \\ 
+8 & \textit{has\_company\_logo} & Keberadaan logo perusahaan (0 artinya tidak ada, 1 artinya ada) \\ 
+9 & \textit{required\_education} & Tingkat pendidikan yang dipersyaratkan \\ 
+10 & \textit{required\_experience} & Tingkat pengalaman kerja yang dipersyaratkan \\ 
+11 & \textit{missing\_info\_count} & Jumlah atribut fitur yang memiliki nilai kosong \\ 
+\hline\hline
+\end{tabular}
+\end{table}
+
+Setelah proses rekayasa dan normalisasi fitur selesai, dataset dibagi menjadi data latih dan data uji menggunakan pendekatan \emph{stratified sampling} untuk menjaga proporsi kelas \emph{fraud} dan \emph{non-fraud}. %
+Proses ini menghasilkan tiga skenario dataset utama yaitu data latih S1 yang mempertahankan proporsi \emph{fraud} sebesar 20\%, data latih S2 dengan proporsi \emph{fraud} yang ditingkatkan menjadi 40\%, serta data Uji sebagai pembanding independen untuk evaluasi performa akhir model. %
+Distribusi akhir dari ketiga skenario dataset tersebut dirinci pada Tabel \ref{tab:distribusi_data}. %
+
+\begin{table}[htbp]
+\centering
+\captionsetup{
+    format=plain, 
+    name=Tabel,
+    labelsep=none, % Mematikan separator otomatis
+    justification=centering, % Dijamin rata tengah
+    singlelinecheck=false,
+    font=normalfont,
+    labelfont=normalfont,
+    textfont=normalfont
+}
+\caption{.\newline Distribusi Skenario Data Latih dan Data Uji}
+\label{tab:distribusi_data}
+\begin{tabular}{lccc}
+\hline\hline
+\textbf{Dataset} & \textbf{Non-fraud} & \textbf{Fraud} & \textbf{Total} \\
+\hline
+Data latih S1 (20\% \emph{fraud}) & 2.259 & 565 & 2.824 \\ 
+Data latih S2 (40\% \emph{fraud}) & 847 & 565 & 1.412 \\ 
+Data uji & 565 & 141 & 706 \\ 
+\hline\hline
+\end{tabular}
+\end{table}
+
+\subsection{Tokenisasi dan Ekstraksi Semantik IndoBERT}
+Lima fitur teks utama (\textit{title, company\_profile, description, requirements, benefits}) ditokenisasi secara terpisah untuk mempertahankan keutuhan semantik struktural pada setiap bagian iklan. %
+Proses tokenisasi memanfaatkan parameter \emph{padding} dan \emph{truncation} sesuai dengan batas panjang maksimum (\emph{max\_length}) setiap fitur. %
+
+Representasi fitur teks diekstraksi melalui \emph{encoder} model Transformer IndoBERT. %
+Sebagai representasi global dari masing-masing fitur, diambil luaran vektor \emph{embedding} dari token pertama (\texttt{[CLS]}) pada \emph{last hidden state}. %
+Kelima vektor representasi berdimensi 768 ini kemudian disatukan membentuk tensor dan didistribusikan ke dalam mekanisme \emph{Multi-Head Self-Attention}. %
+Mekanisme komputasi ini bertugas untuk mengevaluasi bobot dependensi dan memperkaya konteks lintas bagian teks, sehingga model mampu menganalisis interaksi manipulasi yang tersebar di berbagai paragraf berbeda. %
+
+\subsection{Arsitektur Feature Fusion dan Klasifikasi}
+Pada skenario \emph{feature fusion}, arsitektur model dirancang untuk mengintegrasikan representasi semantik teks dengan ke-11 fitur kontekstual yang telah diekstraksi (merujuk pada Tabel \ref{tab:fitur_kontekstual}). %
+Namun, penggabungan secara langsung tidak dapat dilakukan karena adanya ketimpangan dimensi yang signifikan antara fitur kontekstual dan vektor \emph{embedding} teks berdimensi tinggi yang dihasilkan oleh model IndoBERT. %
+Untuk menjembatani perbedaan tersebut, sekumpulan fitur kontekstual diproses terlebih dahulu melalui sebuah jaringan proyeksi agar memiliki skala representasi yang seimbang. %
+Proses ini mentransformasikan fitur kontekstual ke dalam ruang laten berdimensi 256 menggunakan \emph{linear transformation layer}, yang kemudian dioptimalkan melalui \emph{Layer Normalization}, fungsi aktivasi \emph{ReLU}, serta \emph{Dropout} sebesar 0,1 guna mencegah \emph{overfitting} sebelum akhirnya digabungkan dengan representasi teks. %
+
+Vektor representasi kontekstual berdimensi 256 tersebut kemudian diintegrasikan dengan representasi teks \emph{Multi-Head Self-Attention} berdimensi 3840 melalui operasi konkatenasi (\emph{concatenation}), menghasilkan representasi utuh berdimensi 4096. %
+Proses klasifikasi dieksekusi menggunakan arsitektur saraf tiruan (\emph{feedforward neural network}) yang terdiri dari lapisan linear yang memetakan vektor ke 512 neuron, \emph{ReLU}, dan \emph{Dropout} (0,2) untuk memitigasi \emph{overfitting}. %
+Lapisan linier puncak akan mengonversi keluaran akhir ke dalam proyektor dua neuron \emph{logits} untuk mengidentifikasi kelas \emph{fraud} atau sah. %
+
+\subsection{Skenario Pelatihan dan Evaluasi Model}
+Pelatihan dioptimasi menggunakan algoritma \emph{AdamW} dengan nilai laju pembelajaran (\emph{learning rate}) $1e-5$, \emph{weight decay} 0,01, serta memanfaatkan presisi campuran (\emph{mixed precision training}) untuk efisiensi komputasi. %
+\emph{Loss function} dihitung menggunakan \emph{Cross Entropy Loss} yang telah diinjeksi dengan pembobotan kelas (\emph{class weighting}) dinamis secara proporsional terhadap rasio data pelatihan. %
+
+Model dievaluasi dalam dua variasi distribusi data latih. Data latih S1 dibangun dengan mempertahankan proporsi kelas \emph{fraud} sebesar 20\%, sementara data latih S2 dirancang dengan memangkas kuantitas kelas sah sehingga proporsi \emph{fraud} meningkat menjadi 40\%. %
+Untuk memastikan stabilitas kemampuan generalisasi, pengujian dikalibrasi menggunakan teknik \emph{Stratified 5-Fold Cross Validation}, di mana performa pada skenario \emph{text-only} dan \emph{feature fusion} dianalisis validitas perbedaan performanya melalui uji statistik \emph{paired t-test}. %
+
+\subsection{Implementasi Explainable Artificial Intelligence}
+Penelitian ini mengatasi kendala kotak hitam (\emph{black-box}) arsitektur \emph{deep learning} melalui interpretasi dua lapis. %
+Pada pengujian tingkat makro, pengaruh setiap komponen teks dievaluasi menggunakan \emph{Kernel SHAP} yang bersifat agnostik. %
+Metode ini bekerja dengan mengeksploitasi 40 sampel lowongan kerja \emph{non-fraud} sebagai \emph{background data} untuk mensimulasikan ketiadaan fitur melalui sampel koalisi, sehingga probabilitas margin klasifikasi dari kelima komponen teks dapat diestimasi secara deterministik. %
+
+Pada lapisan mikro, sorotan semantik tingkat leksikal divisualisasikan menggunakan metode \emph{Integrated Gradients}. %
+Kalkulasi ini menelusuri akumulasi derivatif gradien sebanyak 24 langkah interpolasi (\emph{steps}) dengan titik awal (\emph{baseline}) vektor teks kosong. %
+Akumulasi atribusi skor dinormalisasi dan disaring menggunakan mekanisme ambang batas adaptif (\emph{adaptive threshold}) sebesar 0,15, di mana token yang berkontribusi kuat direpresentasikan ke dalam rentang kode warna HTML (RGBA) untuk disajikan secara \emph{real-time} melalui antarmuka web. %

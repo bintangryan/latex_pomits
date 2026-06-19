@@ -1,0 +1,23 @@
+\section{Penelitian Terdahulu}
+\label{sec:penelitianterkait}
+
+Terdapat sejumlah penelitian terdahulu yang berfokus pada deteksi \emph{Online Recruitment Fraud} (ORF). %
+Penelitian oleh Taneja \textit{et al.} mengusulkan \emph{framework} bernama Fraud-BERT yang menggunakan model bahasa \emph{Bidirectional Encoder Representations from Transformers} (BERT) melalui pendekatan \emph{transfer learning} \cite{taneja2025}. %
+Model tersebut di-\emph{fine-tune} pada dataset EMSCAD yang tidak seimbang dan dibandingkan dengan model tradisional (SVM, RF, NB) serta model \emph{deep learning} lainnya (Bi-LSTM). %
+Fraud-BERT berhasil mengungguli semua model \emph{baseline} dengan \emph{F1-score} 0,93, akurasi 99\%, dan AUC 0,99, sedangkan model Bi-LSTM hanya mencapai \emph{F1-score} 0,89. %
+Penelitian ini membuktikan bahwa arsitektur \emph{transformer} mampu menangani bias data lebih baik secara internal dibandingkan algoritma \emph{deep learning} standar \cite{taneja2025}. %
+
+Dalam hal optimasi fitur, Naud{\'e} \textit{et al.} tidak hanya mendeteksi, tetapi juga mengklasifikasikan tipe penipuan seperti pencurian identitas dan \emph{multi-level marketing} \cite{naude2023}. %
+Penelitian ini menggunakan kombinasi fitur \emph{Bag-of-Words} (BOW), TF-IDF, \emph{Empirical Ruleset}, \emph{Word Embeddings} (Word2Vec), dan model \emph{Transformer}. %
+Menggunakan algoritma \emph{Gradient Boosting}, model yang mengombinasikan \emph{Empirical Ruleset}, \emph{POS tags}, dan BOW mencapai performa terbaik dengan \emph{F1-score} 0,88, menunjukkan bahwa modifikasi dan pembuatan fitur baru secara signifikan memperkuat performa model \cite{naude2023}. %
+Hal ini sejalan dengan penelitian Chiraratanasopha \& Chay-intr yang merancang fitur baru berdasarkan pola penipuan, meliputi informasi yang hilang, berlebihan, dan kredibilitas menggunakan skor keterbacaan \emph{Flesch-Kincaid} \cite{chiraratanasopha2022}. %
+Menggunakan teknik SMOTE dan metode klasifikasi yang ada, fitur \emph{Full Conversion} yang diusulkan mencapai akurasi 97,64\%, presisi 0,97, dan \emph{recall} 0,99, membuktikan bahwa perancangan fitur baru sangat krusial \cite{chiraratanasopha2022}. %
+
+Tantangan terkait ketidakseimbangan kelas (\emph{imbalanced data}) menjadi fokus penelitian Nasser \textit{et al.} yang menggunakan model \emph{Artificial Neural Network} (ANN) pada dataset EMSCAD \cite{nasser2021}. %
+Mereka menangani masalah ini dengan teknik \emph{down-sampling} dan ekstraksi fitur \emph{Count Vectorization}. %
+Arsitektur ANN dengan tiga \emph{hidden layer}, aktivasi ReLU, dan \emph{dropout} ini mencapai \emph{recall} 96,02\%, presisi 91,84\%, dan \emph{F-measure} 93,88\%. %
+Peneliti membuktikan bahwa dalam kasus penipuan, metrik \emph{recall} jauh lebih penting daripada akurasi semata karena kegagalan mendeteksi penipuan (\emph{false negative}) jauh lebih berbahaya bagi pencari kerja daripada salah mendeteksi lowongan asli \cite{nasser2021}. %
+
+Pendekatan penyeimbangan data tingkat lanjut dilakukan oleh Akram \textit{et al.} yang menggunakan model \emph{deep learning} berbasis \emph{Transformer} (BERT dan RoBERTa) pada gabungan tiga sumber data \cite{akram2024}. %
+Mereka menangani masalah ketidakseimbangan dengan menerapkan 10 varian teknik SMOTE (seperti SMOBD, G SMOTE, Polynom fit SMOTE) secara langsung pada \emph{embedding} data. %
+Varian model BERT dengan SMOBD SMOTE mencapai hasil terbaik dengan \emph{recall} dan \emph{balanced accuracy} sekitar 90\%, sementara model RoBERTa dengan G SMOTE memberikan hasil \emph{recall} sekitar 82\% \cite{akram2024}. %
